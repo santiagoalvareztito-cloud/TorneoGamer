@@ -1,0 +1,14 @@
+body {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+section h2 {
+  font-size: 1.35rem;
+  margin-bottom: 0.75rem;
+}
