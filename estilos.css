@@ -1,12 +1,231 @@
+:root {
+  --bg-pagina: #eef1f7;
+  --bg-tarjeta: #ffffff;
+  --texto-principal: #181c24;
+  --texto-suave: #5a6475;
+  --borde-suave: #d8e0ed;
+  --acento-principal: #5b3df5;
+  --acento-secundario: #0ea5e9;
+  --acento-exito: #10b981;
+  --oro: #d97706;
+}
+
 body {
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--bg-pagina);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(91, 61, 245, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(14, 165, 233, 0.08) 0%, transparent 35%),
+    radial-gradient(rgba(24, 28, 36, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed;
+  color: var(--texto-principal);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+section {
+  scroll-margin-top: 80px;
+}
+
+section > h2 {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  border-left: 5px solid var(--acento-principal);
+  padding-left: 12px;
+  margin-bottom: 1rem !important;
+}
+
+.navbar {
+  background: linear-gradient(90deg, #11151f 0%, #1c2233 100%) !important;
+  border-bottom: 3px solid var(--acento-principal);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+.navbar-brand {
+  font-size: 1.4rem;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
 }
 
 #inicio {
-  border-left: 4px solid #0d6efd !important;
+  position: relative;
+  overflow: hidden;
+  padding: 2.5rem 2rem !important;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(91, 61, 245, 0.28) 0%, transparent 50%),
+    linear-gradient(135deg, #111622 0%, #1e2638 100%) !important;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-left: 6px solid #fbbf24 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 14px 32px rgba(17, 22, 34, 0.22);
 }
 
-.fila-destacada {
+#inicio h1 {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  margin-bottom: 0.75rem !important;
+}
+
+#inicio p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+  max-width: 780px;
+}
+
+#inicio strong {
+  color: #fbbf24;
+}
+
+#formEquipo,
+#formPartida {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1px solid var(--borde-suave) !important;
+  border-radius: 16px !important;
+  padding: 1.75rem !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+
+#formEquipo {
+  border-top: 5px solid var(--acento-principal) !important;
+}
+
+#formPartida {
+  border-top: 5px solid var(--acento-exito) !important;
+}
+
+.form-label {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #1e293b;
+  margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  padding: 0.6rem 0.85rem;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--acento-principal);
+  box-shadow: 0 0 0 0.22rem rgba(91, 61, 245, 0.16);
+}
+
+#camposIntegrantes {
+  background-color: rgba(91, 61, 245, 0.04);
+  border: 1px dashed rgba(91, 61, 245, 0.28);
+  border-radius: 12px;
+  padding: 0.75rem 0.25rem;
+  margin: 0.5rem 0 1.25rem 0;
+}
+
+.btn {
+  border-radius: 10px;
+  font-weight: 700;
+  padding: 0.6rem 1.4rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #5b3df5 0%, #4338ca 100%);
+  border: none;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: none;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+}
+
+.table-responsive {
+  background-color: var(--bg-tarjeta);
+  border: 1px solid var(--borde-suave);
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  overflow-x: auto;
+}
+
+.table {
+  margin-bottom: 0;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+.table thead.table-dark th {
+  background: linear-gradient(180deg, #1e2432 0%, #141822 100%);
+  border-color: #262c3a;
   font-weight: 600;
+}
+
+#contenedorTablas h3 {
+  border-left: 5px solid var(--acento-principal);
+  padding-left: 10px;
+  font-weight: 800;
+}
+
+#contenedorTablas tbody tr:first-child td:first-child {
+  color: var(--oro);
+  font-weight: 800;
+}
+
+#contenedorTablas tbody tr:first-child {
+  background-color: rgba(251, 191, 36, 0.12);
+}
+
+.tabla-juego[data-juego="Mobile Legends"] h3 {
+  border-left-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.tabla-juego[data-juego="Mobile Legends"] thead.table-dark th {
+  background: linear-gradient(180deg, #1d4ed8 0%, #172554 100%);
+  border-color: #1e40af;
+}
+
+.tabla-juego[data-juego="Dota 2"] h3 {
+  border-left-color: #dc2626;
+  color: #b91c1c;
+}
+
+.tabla-juego[data-juego="Dota 2"] thead.table-dark th {
+  background: linear-gradient(180deg, #b91c1c 0%, #450a0a 100%);
+  border-color: #7f1d1d;
+}
+
+.tabla-juego[data-juego="Left 4 Dead"] h3 {
+  border-left-color: #16a34a;
+  color: #15803d;
+}
+
+.tabla-juego[data-juego="Left 4 Dead"] thead.table-dark th {
+  background: linear-gradient(180deg, #15803d 0%, #052e16 100%);
+  border-color: #166534;
+}
+
+.tabla-juego[data-juego="Free Fire"] h3 {
+  border-left-color: #d97706;
+  color: #b45309;
+}
+
+.tabla-juego[data-juego="Free Fire"] thead.table-dark th {
+  background: linear-gradient(180deg, #d97706 0%, #451a03 100%);
+  border-color: #92400e;
 }
