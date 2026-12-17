@@ -34,6 +34,12 @@
             <a class="nav-link" href="#registro-partidas">Registrar Partida</a>
           </li>
           <li class="nav-item">
+            <a class="nav-link" href="#equipos-registrados">Equipos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#resultados-partidas">Resultados</a>
+          </li>
+          <li class="nav-item">
             <a class="nav-link" href="#tablas-posiciones">Tablas de Posiciones</a>
           </li>
         </ul>
@@ -120,6 +126,54 @@
         </div>
       </form>
       <div id="alertaPartida" class="mt-3"></div>
+    </section>
+
+    <section id="equipos-registrados" class="mb-5">
+      <h2 class="h3 mb-3">Equipos Registrados</h2>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th>Equipo</th>
+              <th>Juego</th>
+              <th>Integrantes</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaEquipos">
+            <tr>
+              <td colspan="4" class="text-center text-muted">
+                Aún no hay equipos registrados.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="resultados-partidas" class="mb-5">
+      <h2 class="h3 mb-3">Historial de Resultados</h2>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th>Juego</th>
+              <th>Equipo A</th>
+              <th>Puntaje</th>
+              <th>Equipo B</th>
+              <th>Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaResultados">
+            <tr>
+              <td colspan="6" class="text-center text-muted">
+                Aún no hay partidas registradas.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="tablas-posiciones" class="mb-4">
