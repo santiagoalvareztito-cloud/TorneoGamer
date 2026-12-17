@@ -14,6 +14,8 @@ const equiposPorJuego = {
   "Free Fire": []
 };
 
+const historialPartidas = [];
+
 const formEquipo = document.getElementById("formEquipo");
 const nombreEquipoInput = document.getElementById("nombreEquipo");
 const juegoEquipoSelect = document.getElementById("juegoEquipo");
@@ -28,9 +30,14 @@ const puntajeAInput = document.getElementById("puntajeA");
 const puntajeBInput = document.getElementById("puntajeB");
 const alertaPartidaDiv = document.getElementById("alertaPartida");
 
+const cuerpoTablaEquipos = document.getElementById("cuerpoTablaEquipos");
+const cuerpoTablaResultados = document.getElementById("cuerpoTablaResultados");
 const contenedorTablas = document.getElementById("contenedorTablas");
 
 function mostrarAlerta(contenedor, mensaje, tipo = "danger") {
+  if (!contenedor) {
+    return;
+  }
   contenedor.innerHTML = `
     <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
       ${mensaje}
@@ -40,6 +47,10 @@ function mostrarAlerta(contenedor, mensaje, tipo = "danger") {
 }
 
 function renderCamposIntegrantes() {
+  if (!juegoEquipoSelect || !camposIntegrantesDiv) {
+    return;
+  }
+
   const juego = juegoEquipoSelect.value;
   camposIntegrantesDiv.innerHTML = "";
 
@@ -65,6 +76,10 @@ function renderCamposIntegrantes() {
 }
 
 function actualizarSelectsPartida() {
+  if (!juegoPartidaSelect || !equipoASelect || !equipoBSelect) {
+    return;
+  }
+
   const juego = juegoPartidaSelect.value;
   const lista = equiposPorJuego[juego] || [];
 
@@ -101,7 +116,77 @@ function actualizarSelectsPartida() {
   }
 }
 
+function renderTablaEquipos() {
+  if (!cuerpoTablaEquipos) {
+    return;
+  }
+
+  const todosLosEquipos = Object.keys(REGLAS_JUEGOS).flatMap((juego) =>
+    equiposPorJuego[juego].map((eq) => ({ ...eq, juego }))
+  );
+
+  if (todosLosEquipos.length === 0) {
+    cuerpoTablaEquipos.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center text-muted">
+          Aún no hay equipos registrados.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  cuerpoTablaEquipos.innerHTML = todosLosEquipos
+    .map(
+      (eq, index) => `
+      <tr>
+        <td>${index + 1}</td>
+        <td><strong>${eq.nombre}</strong></td>
+        <td>${eq.juego}</td>
+        <td>${eq.integrantes.join(", ")}</td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
+function renderTablaResultados() {
+  if (!cuerpoTablaResultados) {
+    return;
+  }
+
+  if (historialPartidas.length === 0) {
+    cuerpoTablaResultados.innerHTML = `
+      <tr>
+        <td colspan="6" class="text-center text-muted">
+          Aún no hay partidas registradas.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  cuerpoTablaResultados.innerHTML = historialPartidas
+    .map(
+      (p, index) => `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${p.juego}</td>
+        <td><strong>${p.equipoA}</strong></td>
+        <td><strong>${p.ptsA} - ${p.ptsB}</strong></td>
+        <td><strong>${p.equipoB}</strong></td>
+        <td>${p.resultado}</td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
 function renderTablasPosiciones() {
+  if (!contenedorTablas) {
+    return;
+  }
+
   contenedorTablas.innerHTML = "";
 
   Object.keys(REGLAS_JUEGOS).forEach((juego) => {
@@ -171,145 +256,173 @@ function renderTablasPosiciones() {
   });
 }
 
-formEquipo.addEventListener("submit", (e) => {
-  e.preventDefault();
+if (formEquipo && nombreEquipoInput && juegoEquipoSelect) {
+  formEquipo.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-  const nombre = nombreEquipoInput.value.trim();
-  const juego = juegoEquipoSelect.value;
+    const nombre = nombreEquipoInput.value.trim();
+    const juego = juegoEquipoSelect.value;
 
-  if (!juego || !REGLAS_JUEGOS[juego]) {
-    mostrarAlerta(alertaEquipoDiv, "Debe seleccionar un juego para registrar el equipo.");
-    return;
-  }
+    if (!juego || !REGLAS_JUEGOS[juego]) {
+      mostrarAlerta(alertaEquipoDiv, "Debe seleccionar un juego para registrar el equipo.");
+      return;
+    }
 
-  if (!nombre) {
-    mostrarAlerta(alertaEquipoDiv, "Debe ingresar el nombre del equipo.");
-    return;
-  }
+    if (!nombre) {
+      mostrarAlerta(alertaEquipoDiv, "Debe ingresar el nombre del equipo.");
+      return;
+    }
 
-  if (equiposPorJuego[juego].length >= CUPOS_MAXIMOS) {
-    mostrarAlerta(
-      alertaEquipoDiv,
-      `Los cupos se han acabado para ${juego} (máximo ${CUPOS_MAXIMOS} equipos registrados).`
-    );
-    return;
-  }
-
-  const cantidadRequerida = REGLAS_JUEGOS[juego].integrantes;
-  const inputsIntegrantes = Array.from(document.querySelectorAll(".integrante-input"));
-
-  if (inputsIntegrantes.length !== cantidadRequerida) {
-    mostrarAlerta(alertaEquipoDiv, "Complete los campos de integrantes del juego seleccionado.");
-    return;
-  }
-
-  const integrantes = [];
-  for (let i = 0; i < inputsIntegrantes.length; i++) {
-    const valor = inputsIntegrantes[i].value.trim();
-    if (!valor) {
+    if (equiposPorJuego[juego].length >= CUPOS_MAXIMOS) {
       mostrarAlerta(
         alertaEquipoDiv,
-        `El nombre completo del integrante ${i + 1} es obligatorio para ${juego}.`
+        `Los cupos se han acabado para ${juego} (máximo ${CUPOS_MAXIMOS} equipos registrados).`
       );
       return;
     }
-    integrantes.push(valor);
-  }
 
-  const duplicado = equiposPorJuego[juego].some(
-    (eq) => eq.nombre.toLowerCase() === nombre.toLowerCase()
-  );
-  if (duplicado) {
-    mostrarAlerta(alertaEquipoDiv, `Ya existe un equipo llamado "${nombre}" en ${juego}.`);
-    return;
-  }
+    const cantidadRequerida = REGLAS_JUEGOS[juego].integrantes;
+    const inputsIntegrantes = Array.from(document.querySelectorAll(".integrante-input"));
 
-  equiposPorJuego[juego].push({
-    nombre,
-    juego,
-    integrantes,
-    pj: 0,
-    pg: 0,
-    pe: 0,
-    pp: 0,
-    pts: 0
+    if (inputsIntegrantes.length !== cantidadRequerida) {
+      mostrarAlerta(alertaEquipoDiv, "Complete los campos de integrantes del juego seleccionado.");
+      return;
+    }
+
+    const integrantes = [];
+    for (let i = 0; i < inputsIntegrantes.length; i++) {
+      const valor = inputsIntegrantes[i].value.trim();
+      if (!valor) {
+        mostrarAlerta(
+          alertaEquipoDiv,
+          `El nombre completo del integrante ${i + 1} es obligatorio para ${juego}.`
+        );
+        return;
+      }
+      integrantes.push(valor);
+    }
+
+    const duplicado = equiposPorJuego[juego].some(
+      (eq) => eq.nombre.toLowerCase() === nombre.toLowerCase()
+    );
+    if (duplicado) {
+      mostrarAlerta(alertaEquipoDiv, `Ya existe un equipo llamado "${nombre}" en ${juego}.`);
+      return;
+    }
+
+    equiposPorJuego[juego].push({
+      nombre,
+      juego,
+      integrantes,
+      pj: 0,
+      pg: 0,
+      pe: 0,
+      pp: 0,
+      pts: 0
+    });
+
+    formEquipo.reset();
+    if (camposIntegrantesDiv) {
+      camposIntegrantesDiv.innerHTML = "";
+    }
+    actualizarSelectsPartida();
+    renderTablaEquipos();
+    renderTablasPosiciones();
+
+    mostrarAlerta(
+      alertaEquipoDiv,
+      `Equipo "${nombre}" registrado en ${juego} (${equiposPorJuego[juego].length}/${CUPOS_MAXIMOS} cupos).`,
+      "success"
+    );
   });
+}
 
-  formEquipo.reset();
-  camposIntegrantesDiv.innerHTML = "";
-  actualizarSelectsPartida();
-  renderTablasPosiciones();
+if (formPartida && juegoPartidaSelect && equipoASelect && equipoBSelect && puntajeAInput && puntajeBInput) {
+  formPartida.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-  mostrarAlerta(
-    alertaEquipoDiv,
-    `Equipo "${nombre}" registrado en ${juego} (${equiposPorJuego[juego].length}/${CUPOS_MAXIMOS} cupos).`,
-    "success"
-  );
-});
+    const juego = juegoPartidaSelect.value;
+    const nombreA = equipoASelect.value;
+    const nombreB = equipoBSelect.value;
+    const ptsA = Number(puntajeAInput.value);
+    const ptsB = Number(puntajeBInput.value);
 
-formPartida.addEventListener("submit", (e) => {
-  e.preventDefault();
+    if (!nombreA || !nombreB) {
+      mostrarAlerta(alertaPartidaDiv, "Debe haber equipos registrados en este juego para registrar una partida.");
+      return;
+    }
 
-  const juego = juegoPartidaSelect.value;
-  const nombreA = equipoASelect.value;
-  const nombreB = equipoBSelect.value;
-  const ptsA = Number(puntajeAInput.value);
-  const ptsB = Number(puntajeBInput.value);
+    if (nombreA === nombreB) {
+      mostrarAlerta(alertaPartidaDiv, "Un equipo no puede enfrentarse contra sí mismo.");
+      return;
+    }
 
-  if (!nombreA || !nombreB) {
-    mostrarAlerta(alertaPartidaDiv, "Debe haber equipos registrados en este juego para registrar una partida.");
-    return;
-  }
+    if (Number.isNaN(ptsA) || Number.isNaN(ptsB) || ptsA < 0 || ptsB < 0) {
+      mostrarAlerta(alertaPartidaDiv, "Los puntajes deben ser números iguales o mayores a 0.");
+      return;
+    }
 
-  if (nombreA === nombreB) {
-    mostrarAlerta(alertaPartidaDiv, "Un equipo no puede enfrentarse contra sí mismo.");
-    return;
-  }
+    const equipoA = equiposPorJuego[juego].find((eq) => eq.nombre === nombreA);
+    const equipoB = equiposPorJuego[juego].find((eq) => eq.nombre === nombreB);
 
-  if (Number.isNaN(ptsA) || Number.isNaN(ptsB) || ptsA < 0 || ptsB < 0) {
-    mostrarAlerta(alertaPartidaDiv, "Los puntajes deben ser números iguales o mayores a 0.");
-    return;
-  }
+    if (!equipoA || !equipoB) {
+      mostrarAlerta(alertaPartidaDiv, "Ambos equipos deben pertenecer al mismo juego.");
+      return;
+    }
 
-  const equipoA = equiposPorJuego[juego].find((eq) => eq.nombre === nombreA);
-  const equipoB = equiposPorJuego[juego].find((eq) => eq.nombre === nombreB);
+    equipoA.pj += 1;
+    equipoB.pj += 1;
 
-  if (!equipoA || !equipoB) {
-    mostrarAlerta(alertaPartidaDiv, "Ambos equipos deben pertenecer al mismo juego.");
-    return;
-  }
+    let resultadoTexto = "";
+    if (ptsA > ptsB) {
+      equipoA.pg += 1;
+      equipoA.pts += 3;
+      equipoB.pp += 1;
+      resultadoTexto = `Ganó ${nombreA}`;
+    } else if (ptsB > ptsA) {
+      equipoB.pg += 1;
+      equipoB.pts += 3;
+      equipoA.pp += 1;
+      resultadoTexto = `Ganó ${nombreB}`;
+    } else {
+      equipoA.pe += 1;
+      equipoB.pe += 1;
+      equipoA.pts += 1;
+      equipoB.pts += 1;
+      resultadoTexto = "Empate";
+    }
 
-  equipoA.pj += 1;
-  equipoB.pj += 1;
+    historialPartidas.push({
+      juego,
+      equipoA: nombreA,
+      equipoB: nombreB,
+      ptsA,
+      ptsB,
+      resultado: resultadoTexto
+    });
 
-  if (ptsA > ptsB) {
-    equipoA.pg += 1;
-    equipoA.pts += 3;
-    equipoB.pp += 1;
-  } else if (ptsB > ptsA) {
-    equipoB.pg += 1;
-    equipoB.pts += 3;
-    equipoA.pp += 1;
-  } else {
-    equipoA.pe += 1;
-    equipoB.pe += 1;
-    equipoA.pts += 1;
-    equipoB.pts += 1;
-  }
+    puntajeAInput.value = 0;
+    puntajeBInput.value = 0;
+    renderTablaResultados();
+    renderTablasPosiciones();
 
-  puntajeAInput.value = 0;
-  puntajeBInput.value = 0;
-  renderTablasPosiciones();
+    mostrarAlerta(
+      alertaPartidaDiv,
+      `Partida de ${juego} registrada: ${nombreA} (${ptsA}) vs ${nombreB} (${ptsB}).`,
+      "success"
+    );
+  });
+}
 
-  mostrarAlerta(
-    alertaPartidaDiv,
-    `Partida de ${juego} registrada: ${nombreA} (${ptsA}) vs ${nombreB} (${ptsB}).`,
-    "success"
-  );
-});
+if (juegoEquipoSelect) {
+  juegoEquipoSelect.addEventListener("change", renderCamposIntegrantes);
+}
 
-juegoEquipoSelect.addEventListener("change", renderCamposIntegrantes);
-juegoPartidaSelect.addEventListener("change", actualizarSelectsPartida);
+if (juegoPartidaSelect) {
+  juegoPartidaSelect.addEventListener("change", actualizarSelectsPartida);
+}
 
 actualizarSelectsPartida();
+renderTablaEquipos();
+renderTablaResultados();
 renderTablasPosiciones();
